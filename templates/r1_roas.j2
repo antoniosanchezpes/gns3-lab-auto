@@ -1,0 +1,22 @@
+hostname {{ hostname }}
+no ip domain-lookup
+{% for vlan in vlans %}
+ip dhcp excluded-address {{ vlan.excluded_start }} {{ vlan.excluded_end }}
+{% endfor %}
+{% for vlan in vlans %}
+ip dhcp pool VLAN{{ vlan.vlan_id }}
+ network {{ vlan.network }} {{ vlan.netmask }}
+ default-router {{ vlan.gateway }}
+ exit
+{% endfor %}
+interface {{ trunk_interface }}
+ no ip address
+ no shutdown
+ exit
+{% for vlan in vlans %}
+interface {{ trunk_interface }}.{{ vlan.vlan_id }}
+ description VLAN {{ vlan.vlan_id }}
+ encapsulation dot1Q {{ vlan.vlan_id }}
+ ip address {{ vlan.gateway }} {{ vlan.netmask }}
+ exit
+{% endfor %}

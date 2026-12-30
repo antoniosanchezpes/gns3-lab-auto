@@ -1,0 +1,20 @@
+# Entorno virtual y cachés de Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Variables de entorno / credenciales
+.env
+*.env
+
+# Inventario y ejecuciones locales de GNS3
+docs/gns3_inventory.json
+docs/deployed_lab.json
+docs/runs/
+
+# Archivos del sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

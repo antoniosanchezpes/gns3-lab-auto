@@ -1,0 +1,218 @@
+project: lab-roas-nat
+
+nodes:
+  - name: R1
+    template_name: c7200
+    template_id: 980eb548-9189-491c-8d86-7a4ccc750e1c
+    template_type: dynamips
+    compute_id: local
+    os: cisco_ios
+    x: 500
+    y: 100
+    config_file: configs/lab-roas-nat/R1.cfg
+
+  - name: SW1
+    template_name: Cisco IOSvL2 15.2(20200924:215240)
+    template_id: 8972b83a-6484-4478-ad5c-e05a3a4effe9
+    template_type: qemu
+    compute_id: vm
+    os: cisco_ios
+    x: 500
+    y: 280
+    config_file: configs/lab-roas-nat/SW1.cfg
+
+  - name: PC1
+    template_name: VPCS
+    template_id: 19021f99-e36f-394d-b4a1-8aaa902ab9cc
+    template_type: vpcs
+    compute_id: vm
+    os: vpcs
+    vlan_id: 10
+    x: 300
+    y: 460
+    config_file: configs/lab-roas-nat/PC1.vpc
+
+  - name: PC2
+    template_name: VPCS
+    template_id: 19021f99-e36f-394d-b4a1-8aaa902ab9cc
+    template_type: vpcs
+    compute_id: vm
+    os: vpcs
+    vlan_id: 20
+    x: 700
+    y: 460
+    config_file: configs/lab-roas-nat/PC2.vpc
+
+  - name: NAT1
+    template_name: NAT
+    template_id: df8f4ea9-33b7-3e96-86a2-c39bc9bb649c
+    template_type: nat
+    compute_id: vm
+    role: infra
+    x: 800
+    y: 100
+
+links:
+  - endpoints:
+      - node: R1
+        port_index: 0
+      - node: SW1
+        port_index: 0
+
+  - endpoints:
+      - node: R1
+        port_index: 1
+      - node: NAT1
+        port_name: nat0
+
+  - endpoints:
+      - node: SW1
+        port_index: 1
+      - node: PC1
+        port_index: 0
+
+  - endpoints:
+      - node: SW1
+        port_index: 2
+      - node: PC2
+        port_index: 0
+
+stp_wait_seconds: 35
+
+checks:
+  # --- R1: interfaces LAN, subinterfaces y WAN ---
+  - type: cisco_iface_up
+    node: R1
+    interface: GigabitEthernet0/0
+  - type: cisco_iface_up
+    node: R1
+    interface: GigabitEthernet0/0.10
+    expected_ip: 192.168.10.1
+  - type: cisco_iface_up
+    node: R1
+    interface: GigabitEthernet0/0.20
+    expected_ip: 192.168.20.1
+  - type: cisco_iface_up
+    node: R1
+    interface: GigabitEthernet1/0
+  - type: cisco_cmd
+    node: R1
+    command: show ip interface brief
+    regex:
+      - '^GigabitEthernet0/0\s+unassigned\s+YES\s+unset\s+up\s+up'
+      - '^GigabitEthernet0/0\.10\s+192\.168\.10\.1\s+YES\s+manual\s+up\s+up'
+      - '^GigabitEthernet0/0\.20\s+192\.168\.20\.1\s+YES\s+manual\s+up\s+up'
+      - '^GigabitEthernet1/0\s+\d+\.\d+\.\d+\.\d+\s+YES\s+DHCP\s+up\s+up'
+
+  # --- R1: DHCP y PAT ---
+  - type: cisco_cmd
+    node: R1
+    command: show ip dhcp binding
+    must_contain: [Automatic]
+    regex:
+      - '^192\.168\.10\.(?:1[1-9]|[2-9]\d|1\d{2}|2[0-4]\d|25[0-4])\s'
+      - '^192\.168\.20\.(?:1[1-9]|[2-9]\d|1\d{2}|2[0-4]\d|25[0-4])\s'
+  - type: cisco_cmd
+    node: R1
+    command: show running-config | include ip nat inside source
+    must_contain:
+      - ip nat inside source list 1 interface GigabitEthernet1/0 overload
+  - type: cisco_cmd
+    node: R1
+    command: show ip dhcp pool VLAN10
+    must_contain:
+      - Pool VLAN10
+    regex:
+      - '192\.168\.10\.1\s+-\s+192\.168\.10\.254'
+  - type: cisco_cmd
+    node: R1
+    command: show ip dhcp pool VLAN20
+    must_contain:
+      - Pool VLAN20
+    regex:
+      - '192\.168\.20\.1\s+-\s+192\.168\.20\.254'
+  - type: cisco_cmd
+    node: R1
+    command: show running-config | include default-router|dns-server
+    must_contain:
+      - default-router 192.168.10.1
+      - default-router 192.168.20.1
+      - dns-server 8.8.8.8
+  - type: cisco_cmd
+    node: R1
+    command: show running-config | include ip dhcp excluded-address
+    must_contain:
+      - ip dhcp excluded-address 192.168.10.1 192.168.10.10
+      - ip dhcp excluded-address 192.168.20.1 192.168.20.10
+
+  # --- SW1: troncal y VLANs de acceso ---
+  - type: cisco_cmd
+    node: SW1
+    command: show interfaces trunk
+    must_contain: ["802.1q", "trunking", "10,20"]
+    regex:
+      - '^Gi0/0\s+on\s+802\.1q\s+trunking'
+  - type: cisco_cmd
+    node: SW1
+    command: show interfaces Gi0/1 switchport
+    must_contain:
+      - 'Access Mode VLAN: 10'
+      - 'Operational Mode: static access'
+  - type: cisco_cmd
+    node: SW1
+    command: show interfaces Gi0/2 switchport
+    must_contain:
+      - 'Access Mode VLAN: 20'
+      - 'Operational Mode: static access'
+  - type: cisco_cmd
+    node: SW1
+    command: show vlan brief
+    must_contain: [VLAN10, VLAN20]
+    regex:
+      - '^10\s+VLAN10\s+active\s+.*Gi0/1'
+      - '^20\s+VLAN20\s+active\s+.*Gi0/2'
+
+  # --- PCs: direccionamiento DHCP y conectividad inter-VLAN ---
+  - type: vpcs_ip
+    node: PC1
+    subnet: 192.168.10.0/24
+    gateway: 192.168.10.1
+    excluded_start: 192.168.10.1
+    excluded_end: 192.168.10.10
+  - type: vpcs_ip
+    node: PC2
+    subnet: 192.168.20.0/24
+    gateway: 192.168.20.1
+    excluded_start: 192.168.20.1
+    excluded_end: 192.168.20.10
+  - type: vpcs_ping
+    node: PC1
+    target: 192.168.10.1
+    min_replies: 2
+  - type: vpcs_ping
+    node: PC1
+    target: 192.168.20.1
+    min_replies: 2
+  - type: vpcs_ping
+    node: PC1
+    target: "{ip:PC2}"
+    min_replies: 2
+  - type: vpcs_ping
+    node: PC2
+    target: 192.168.20.1
+    min_replies: 2
+  - type: vpcs_ping
+    node: PC2
+    target: "{ip:PC1}"
+    min_replies: 2
+
+  # --- Salida NAT a Internet a traves de NAT1 ---
+  - type: vpcs_ping
+    node: PC1
+    target: 8.8.8.8
+    min_replies: 2
+  - type: cisco_cmd
+    node: R1
+    command: show ip nat translations
+    regex:
+      - '192\.168\.(?:10|20)\.\d+'

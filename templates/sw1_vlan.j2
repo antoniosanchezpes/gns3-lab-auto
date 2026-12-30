@@ -1,0 +1,23 @@
+hostname {{ hostname }}
+no ip domain-lookup
+{% for vlan in vlans %}
+vlan {{ vlan.vlan_id }}
+ name VLAN{{ vlan.vlan_id }}
+ exit
+{% endfor %}
+interface {{ trunk_interface }}
+ description Enlace troncal a R1
+ switchport trunk encapsulation dot1q
+ switchport trunk allowed vlan {{ allowed_vlans }}
+ switchport mode trunk
+ no shutdown
+ exit
+{% for port in access_ports %}
+interface {{ port.interface }}
+ description {{ port.description }}
+ switchport mode access
+ switchport access vlan {{ port.vlan_id }}
+ spanning-tree portfast
+ no shutdown
+ exit
+{% endfor %}

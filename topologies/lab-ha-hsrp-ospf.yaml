@@ -1,0 +1,498 @@
+project: lab-ha-hsrp-ospf
+
+nodes:
+  - name: ISP
+    template_name: c7200
+    template_id: 980eb548-9189-491c-8d86-7a4ccc750e1c
+    template_type: dynamips
+    compute_id: local
+    os: cisco_ios
+    x: 650
+    y: 30
+    config_file: configs/lab-ha-hsrp-ospf/ISP.cfg
+
+  - name: R1
+    template_name: c7200
+    template_id: 980eb548-9189-491c-8d86-7a4ccc750e1c
+    template_type: dynamips
+    compute_id: local
+    os: cisco_ios
+    x: 350
+    y: 200
+    config_file: configs/lab-ha-hsrp-ospf/R1.cfg
+
+  - name: R2
+    template_name: c7200
+    template_id: 980eb548-9189-491c-8d86-7a4ccc750e1c
+    template_type: dynamips
+    compute_id: local
+    os: cisco_ios
+    x: 950
+    y: 200
+    config_file: configs/lab-ha-hsrp-ospf/R2.cfg
+
+  - name: SW1
+    template_name: Cisco IOSvL2 15.2(20200924:215240)
+    template_id: 8972b83a-6484-4478-ad5c-e05a3a4effe9
+    template_type: qemu
+    compute_id: vm
+    os: cisco_ios
+    x: 650
+    y: 420
+    config_file: configs/lab-ha-hsrp-ospf/SW1.cfg
+
+  - name: PC1
+    template_name: VPCS
+    template_id: 19021f99-e36f-394d-b4a1-8aaa902ab9cc
+    template_type: vpcs
+    compute_id: vm
+    os: vpcs
+    vlan_id: 10
+    x: 350
+    y: 600
+    config_file: configs/lab-ha-hsrp-ospf/PC1.vpc
+
+  - name: PC2
+    template_name: VPCS
+    template_id: 19021f99-e36f-394d-b4a1-8aaa902ab9cc
+    template_type: vpcs
+    compute_id: vm
+    os: vpcs
+    vlan_id: 20
+    x: 950
+    y: 600
+    config_file: configs/lab-ha-hsrp-ospf/PC2.vpc
+
+links:
+  - endpoints:
+      - node: R1
+        port_index: 0
+      - node: SW1
+        port_index: 0
+  - endpoints:
+      - node: R2
+        port_index: 0
+      - node: SW1
+        port_index: 1
+  - endpoints:
+      - node: R1
+        port_index: 1
+      - node: R2
+        port_index: 1
+  - endpoints:
+      - node: R1
+        port_index: 2
+      - node: ISP
+        port_index: 0
+  - endpoints:
+      - node: R2
+        port_index: 2
+      - node: ISP
+        port_index: 1
+  - endpoints:
+      - node: SW1
+        port_index: 2
+      - node: PC1
+        port_index: 0
+  - endpoints:
+      - node: SW1
+        port_index: 3
+      - node: PC2
+        port_index: 0
+
+stp_wait_seconds: 35
+
+checks:
+  # --- Interfaces fisicas, subinterfaces y loopbacks up/up ---
+  - type: cisco_iface_up
+    node: R1
+    interface: GigabitEthernet0/0
+  - type: cisco_iface_up
+    node: R1
+    interface: GigabitEthernet0/0.10
+    expected_ip: 192.168.10.2
+  - type: cisco_iface_up
+    node: R1
+    interface: GigabitEthernet0/0.20
+    expected_ip: 192.168.20.2
+  - type: cisco_iface_up
+    node: R1
+    interface: GigabitEthernet1/0
+    expected_ip: 10.0.12.1
+  - type: cisco_iface_up
+    node: R1
+    interface: GigabitEthernet2/0
+    expected_ip: 10.0.13.1
+
+  - type: cisco_iface_up
+    node: R2
+    interface: GigabitEthernet0/0
+  - type: cisco_iface_up
+    node: R2
+    interface: GigabitEthernet0/0.10
+    expected_ip: 192.168.10.3
+  - type: cisco_iface_up
+    node: R2
+    interface: GigabitEthernet0/0.20
+    expected_ip: 192.168.20.3
+  - type: cisco_iface_up
+    node: R2
+    interface: GigabitEthernet1/0
+    expected_ip: 10.0.12.2
+  - type: cisco_iface_up
+    node: R2
+    interface: GigabitEthernet2/0
+    expected_ip: 10.0.23.1
+
+  - type: cisco_iface_up
+    node: ISP
+    interface: GigabitEthernet0/0
+    expected_ip: 10.0.13.2
+  - type: cisco_iface_up
+    node: ISP
+    interface: GigabitEthernet1/0
+    expected_ip: 10.0.23.2
+  - type: cisco_iface_up
+    node: ISP
+    interface: Loopback0
+    expected_ip: 8.8.8.8
+  - type: cisco_iface_up
+    node: ISP
+    interface: Loopback1
+    expected_ip: 10.99.99.1
+
+  - type: cisco_iface_up
+    node: SW1
+    interface: Gi0/0
+  - type: cisco_iface_up
+    node: SW1
+    interface: Gi0/1
+  - type: cisco_iface_up
+    node: SW1
+    interface: Gi0/2
+  - type: cisco_iface_up
+    node: SW1
+    interface: Gi0/3
+
+  # --- SW1: troncales 802.1Q, VLANs de acceso y portfast ---
+  - type: cisco_cmd
+    node: SW1
+    command: show interfaces trunk
+    must_contain: ["802.1q", "trunking", "10,20"]
+    regex:
+      - '^Gi0/0\s+on\s+802\.1q\s+trunking\b'
+      - '^Gi0/1\s+on\s+802\.1q\s+trunking\b'
+  - type: cisco_cmd
+    node: SW1
+    command: show interfaces Gi0/2 switchport
+    must_contain:
+      - 'Access Mode VLAN: 10 (ADMIN)'
+      - 'Operational Mode: static access'
+  - type: cisco_cmd
+    node: SW1
+    command: show interfaces Gi0/3 switchport
+    must_contain:
+      - 'Access Mode VLAN: 20 (USERS)'
+      - 'Operational Mode: static access'
+  - type: cisco_cmd
+    node: SW1
+    command: show vlan brief
+    must_contain: [ADMIN, USERS]
+    regex:
+      - '^10\s+ADMIN\s+active\s+.*Gi0/2'
+      - '^20\s+USERS\s+active\s+.*Gi0/3'
+  - type: cisco_cmd
+    node: SW1
+    command: show running-config | include portfast
+    must_contain:
+      - 'spanning-tree portfast'
+
+  # --- HSRP v2 en R1: grupo 10 Active, grupo 20 Standby, track Up ---
+  - type: cisco_cmd
+    node: R1
+    command: show standby brief
+    must_contain: ["Gi0/0.10", "Gi0/0.20", "P"]
+    regex:
+      - '^Gi0/0\.10\s+10\s+120\s+P\s+Active\b'
+      - '^Gi0/0\.20\s+20\s+100\s+P\s+Standby\b'
+  - type: cisco_cmd
+    node: R1
+    command: show standby
+    must_contain:
+      - 'version 2'
+  - type: cisco_cmd
+    node: R1
+    command: show running-config | include standby version 2
+    must_contain:
+      - 'standby version 2'
+  - type: cisco_cmd
+    node: R1
+    command: show running-config | include track 1
+    must_contain:
+      - 'track 1 interface GigabitEthernet2/0 line-protocol'
+      - 'standby 10 track 1 decrement 30'
+  - type: cisco_cmd
+    node: R1
+    command: show track 1
+    must_contain:
+      - 'Track 1'
+      - 'Interface GigabitEthernet2/0 line-protocol'
+      - 'Line protocol is Up'
+    regex:
+      - 'Line [Pp]rotocol is Up'
+
+  # --- HSRP v2 en R2: grupo 10 Standby, grupo 20 Active, track Up ---
+  - type: cisco_cmd
+    node: R2
+    command: show standby brief
+    must_contain: ["Gi0/0.10", "Gi0/0.20", "P"]
+    regex:
+      - '^Gi0/0\.10\s+10\s+100\s+P\s+Standby\b'
+      - '^Gi0/0\.20\s+20\s+120\s+P\s+Active\b'
+  - type: cisco_cmd
+    node: R2
+    command: show standby
+    must_contain:
+      - 'version 2'
+  - type: cisco_cmd
+    node: R2
+    command: show running-config | include standby version 2
+    must_contain:
+      - 'standby version 2'
+  - type: cisco_cmd
+    node: R2
+    command: show running-config | include track 1
+    must_contain:
+      - 'track 1 interface GigabitEthernet2/0 line-protocol'
+      - 'standby 20 track 1 decrement 30'
+  - type: cisco_cmd
+    node: R2
+    command: show track 1
+    must_contain:
+      - 'Track 1'
+      - 'Interface GigabitEthernet2/0 line-protocol'
+      - 'Line protocol is Up'
+    regex:
+      - 'Line [Pp]rotocol is Up'
+
+  # --- OSPFv2 proceso 1 area 0: vecinos FULL y rutas aprendidas ---
+  - type: cisco_cmd
+    node: R1
+    command: show ip ospf neighbor
+    must_contain: ["2.2.2.2", "3.3.3.3", "FULL"]
+    regex:
+      - '^2\.2\.2\.2\s+\d+\s+FULL\b'
+      - '^3\.3\.3\.3\s+\d+\s+FULL\b'
+  - type: cisco_cmd
+    node: R2
+    command: show ip ospf neighbor
+    must_contain: ["1.1.1.1", "3.3.3.3", "FULL"]
+    regex:
+      - '^1\.1\.1\.1\s+\d+\s+FULL\b'
+      - '^3\.3\.3\.3\s+\d+\s+FULL\b'
+  - type: cisco_cmd
+    node: ISP
+    command: show ip ospf neighbor
+    must_contain: ["1.1.1.1", "2.2.2.2", "FULL"]
+    regex:
+      - '^1\.1\.1\.1\s+\d+\s+FULL\b'
+      - '^2\.2\.2\.2\s+\d+\s+FULL\b'
+  - type: cisco_cmd
+    node: R1
+    command: show ip route ospf
+    must_contain: ["8.8.8.8", "10.99.99.1"]
+    regex:
+      - '^O\s+8\.8\.8\.8(?:/32)?\s+\[110/'
+      - '^O\s+10\.99\.99\.1/32\s+\[110/'
+  - type: cisco_cmd
+    node: R2
+    command: show ip route ospf
+    must_contain: ["8.8.8.8", "10.99.99.1"]
+    regex:
+      - '^O\s+8\.8\.8\.8(?:/32)?\s+\[110/'
+      - '^O\s+10\.99\.99\.1/32\s+\[110/'
+  - type: cisco_cmd
+    node: R1
+    command: show running-config | include passive-interface
+    must_contain:
+      - 'passive-interface GigabitEthernet0/0.10'
+      - 'passive-interface GigabitEthernet0/0.20'
+  - type: cisco_cmd
+    node: R2
+    command: show running-config | include passive-interface
+    must_contain:
+      - 'passive-interface GigabitEthernet0/0.10'
+      - 'passive-interface GigabitEthernet0/0.20'
+  - type: cisco_cmd
+    node: R1
+    command: show ip ospf
+    must_contain:
+      - '1.1.1.1'
+  - type: cisco_cmd
+    node: R2
+    command: show ip ospf
+    must_contain:
+      - '2.2.2.2'
+  - type: cisco_cmd
+    node: ISP
+    command: show ip ospf
+    must_contain:
+      - '3.3.3.3'
+
+  # --- DHCP redundante split-scope ---
+  - type: cisco_cmd
+    node: R1
+    command: show running-config | include ip dhcp excluded-address
+    must_contain:
+      - 'ip dhcp excluded-address 192.168.10.1 192.168.10.99'
+      - 'ip dhcp excluded-address 192.168.10.150 192.168.10.254'
+      - 'ip dhcp excluded-address 192.168.20.1 192.168.20.99'
+      - 'ip dhcp excluded-address 192.168.20.150 192.168.20.254'
+  - type: cisco_cmd
+    node: R2
+    command: show running-config | include ip dhcp excluded-address
+    must_contain:
+      - 'ip dhcp excluded-address 192.168.10.1 192.168.10.149'
+      - 'ip dhcp excluded-address 192.168.10.200 192.168.10.254'
+      - 'ip dhcp excluded-address 192.168.20.1 192.168.20.149'
+      - 'ip dhcp excluded-address 192.168.20.200 192.168.20.254'
+  - type: cisco_cmd
+    node: R1
+    command: show running-config | include default-router
+    must_contain:
+      - 'default-router 192.168.10.1'
+      - 'default-router 192.168.20.1'
+  - type: cisco_cmd
+    node: R2
+    command: show running-config | include default-router
+    must_contain:
+      - 'default-router 192.168.10.1'
+      - 'default-router 192.168.20.1'
+  - type: cisco_cmd
+    node: R1
+    command: show running-config | include dns-server
+    must_contain:
+      - 'dns-server 8.8.8.8'
+  - type: cisco_cmd
+    node: R2
+    command: show running-config | include dns-server
+    must_contain:
+      - 'dns-server 8.8.8.8'
+  - type: cisco_cmd
+    node: R1
+    command: show ip dhcp pool VLAN10
+    must_contain:
+      - 'Pool VLAN10'
+    regex:
+      - '192\.168\.10\.1\s+-\s+192\.168\.10\.254'
+  - type: cisco_cmd
+    node: R1
+    command: show ip dhcp pool VLAN20
+    must_contain:
+      - 'Pool VLAN20'
+    regex:
+      - '192\.168\.20\.1\s+-\s+192\.168\.20\.254'
+  - type: cisco_cmd
+    node: R2
+    command: show ip dhcp pool VLAN10
+    must_contain:
+      - 'Pool VLAN10'
+    regex:
+      - '192\.168\.10\.1\s+-\s+192\.168\.10\.254'
+  - type: cisco_cmd
+    node: R2
+    command: show ip dhcp pool VLAN20
+    must_contain:
+      - 'Pool VLAN20'
+    regex:
+      - '192\.168\.20\.1\s+-\s+192\.168\.20\.254'
+
+  # --- ACL extendida en subinterfaz .20 de R1 y R2 ---
+  - type: cisco_cmd
+    node: R1
+    command: show ip interface GigabitEthernet0/0.20
+    must_contain:
+      - 'ACL_USERS_IN'
+      - 'Inbound'
+    regex:
+      - 'Inbound\s+access list is ACL_USERS_IN'
+  - type: cisco_cmd
+    node: R2
+    command: show ip interface GigabitEthernet0/0.20
+    must_contain:
+      - 'ACL_USERS_IN'
+      - 'Inbound'
+    regex:
+      - 'Inbound\s+access list is ACL_USERS_IN'
+  - type: cisco_cmd
+    node: R1
+    command: show access-lists ACL_USERS_IN
+    must_contain:
+      - 'deny ip 192.168.20.0 0.0.0.255 host 10.99.99.1'
+      - 'permit ip any any'
+  - type: cisco_cmd
+    node: R2
+    command: show access-lists ACL_USERS_IN
+    must_contain:
+      - 'deny ip 192.168.20.0 0.0.0.255 host 10.99.99.1'
+      - 'permit ip any any'
+    regex:
+      - 'deny ip 192\.168\.20\.0 0\.0\.0\.255 host 10\.99\.99\.1 \([1-9]\d* match(?:es)?\)'
+
+  # --- Clientes VPCS: IP por DHCP en rango .100-.199 y gateway HSRP ---
+  - type: vpcs_ip
+    node: PC1
+    subnet: 192.168.10.0/24
+    gateway: 192.168.10.1
+    excluded_start: 192.168.10.1
+    excluded_end: 192.168.10.99
+  - type: vpcs_ip
+    node: PC1
+    subnet: 192.168.10.0/24
+    gateway: 192.168.10.1
+    excluded_start: 192.168.10.200
+    excluded_end: 192.168.10.254
+  - type: vpcs_ip
+    node: PC2
+    subnet: 192.168.20.0/24
+    gateway: 192.168.20.1
+    excluded_start: 192.168.20.1
+    excluded_end: 192.168.20.99
+  - type: vpcs_ip
+    node: PC2
+    subnet: 192.168.20.0/24
+    gateway: 192.168.20.1
+    excluded_start: 192.168.20.200
+    excluded_end: 192.168.20.254
+
+  # --- Conectividad PC1 (5/5 respuestas) ---
+  - type: vpcs_ping
+    node: PC1
+    target: 192.168.10.1
+    min_replies: 5
+  - type: vpcs_ping
+    node: PC1
+    target: "{ip:PC2}"
+    min_replies: 5
+  - type: vpcs_ping
+    node: PC1
+    target: 8.8.8.8
+    min_replies: 5
+  - type: vpcs_ping
+    node: PC1
+    target: 10.99.99.1
+    min_replies: 5
+
+  # --- Conectividad PC2 (5/5 respuestas) y bloqueo a 10.99.99.1 ---
+  - type: vpcs_ping
+    node: PC2
+    target: 192.168.20.1
+    min_replies: 5
+  - type: vpcs_ping
+    node: PC2
+    target: "{ip:PC1}"
+    min_replies: 5
+  - type: vpcs_ping
+    node: PC2
+    target: 8.8.8.8
+    min_replies: 5
