@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía de Inicio Rápido — gns3-lab-auto con IA Local</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f17' stroke='%2338bdf8' stroke-width='3'/%3E%3Cpath d='M20 42L32 18L44 42Z' fill='none' stroke='%2338bdf8' stroke-width='3.5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='18' r='6' fill='%2322c55e'/%3E%3Ccircle cx='20' cy='42' r='5.5' fill='%2338bdf8'/%3E%3Ccircle cx='44' cy='42' r='5.5' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-2: #161f32;
+      --code-bg: #070a10;
+      --border: #26324a;
+      --text: #e6edf7;
+      --text-muted: #93a4be;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --mono: "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+      --sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f8;
+      --code-bg: #0f172a;
+      --border: #d4dce9;
+      --text: #0f172a;
+      --text-muted: #4b5d78;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.1);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.1);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.1);
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.09), transparent 36%),
+        radial-gradient(circle at 88% 10%, rgba(34, 197, 94, 0.07), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* Sticky Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 15, 23, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    html[data-theme="light"] .topbar {
+      background: rgba(244, 247, 251, 0.92);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px var(--green-soft), 0 0 12px var(--green);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+    .progress-bar-wrap {
+      width: 84px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.25s ease;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease, background 0.15s ease;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-2);
+    }
+    .btn:active { transform: scale(0.98); }
+
+    /* Interactive Stepper Bar */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .stepper::-webkit-scrollbar { display: none; }
+    .stepper-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+    .stepper-item:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .stepper-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      transition: all 0.2s ease;
+    }
+    .stepper-item.is-active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+    }
+    .stepper-item.is-active .stepper-badge {
+      background: var(--accent);
+      color: #0b0f17;
+    }
+    .stepper-item.is-done {
+      color: var(--green);
+      border-color: rgba(34, 197, 94, 0.45);
+      background: var(--green-soft);
+    }
+    .stepper-item.is-done .stepper-badge {
+      background: var(--green);
+      color: #0b0f17;
+    }
+    .stepper-sep {
+      width: 14px;
+      height: 2px;
+      background: var(--border);
+      flex-shrink: 0;
+      border-radius: 2px;
+      transition: background 0.2s ease;
+    }
+    .stepper-sep.is-done { background: var(--green); }
+
+    /* Main Layout */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .hero {
+      margin-bottom: 26px;
+      padding: 26px 28px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 68ch;
+    }
+    .hero-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .badge-blue { background: var(--accent-soft); color: var(--accent); border-color: rgba(56, 189, 248, 0.28); }
+    .badge-green { background: var(--green-soft); color: var(--green); border-color: rgba(34, 197, 94, 0.28); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(245, 158, 11, 0.28); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); border-color: rgba(167, 139, 250, 0.28); }
+
+    /* Step Cards */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .step-card {
+      scroll-margin-top: 128px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+    }
+    .step-card.is-verify { border-left-color: var(--amber); }
+    .step-card.is-agent { border-left-color: var(--purple); }
+    .step-card.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      border-left-color: var(--green);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.05), var(--surface) 45%);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .step-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .step-card.is-agent .step-num { background: var(--purple-soft); color: var(--purple); }
+    .step-card.done .step-num { background: var(--green-soft); color: var(--green); }
+    .step-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    /* Check toggle */
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .check-label:hover { border-color: var(--green); }
+    .check-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--green);
+      cursor: pointer;
+      margin: 0;
+    }
+    .step-card.done .check-label {
+      background: var(--green-soft);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: var(--green);
+    }
+
+    .step-note {
+      margin: 0 0 12px;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+    .step-note strong { color: var(--text); }
+
+    /* Code blocks */
+    .code-wrap {
+      position: relative;
+      background: var(--code-bg);
+      border: 1px solid #1f2a40;
+      border-radius: 12px;
+      margin: 12px 0;
+      overflow: hidden;
+    }
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid #1f2a40;
+      font-size: 0.78rem;
+      color: #93a4be;
+      font-family: var(--mono);
+    }
+    .code-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .copy-btn, .eye-btn {
+      appearance: none;
+      border: 1px solid #30405e;
+      background: #131b2c;
+      color: #e6edf7;
+      font-family: var(--sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .copy-btn:hover, .eye-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+    .copy-btn.copied {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: #22c55e;
+      color: #4ade80;
+    }
+    pre {
+      margin: 0;
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 1rem;
+      line-height: 1.65;
+      color: #e6edf7;
+    }
+    .cm { color: #7f92b0; font-style: italic; }
+    .var { color: #7dd3fc; }
+    .str { color: #86efac; }
+    .pw-masked { filter: blur(6px); transition: filter 0.18s ease; }
+
+    .verify-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+    .verify-box-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+
+    .prompt-box {
+      margin-top: 10px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--purple-soft);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      font-size: 1.02rem;
+      line-height: 1.6;
+    }
+    .prompt-box code {
+      font-family: var(--mono);
+      font-size: 0.94em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.22);
+    }
+    html[data-theme="light"] .prompt-box code {
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    /* Two-column options / files grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .section-heading {
+      margin: 38px 0 14px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .info-card h3 {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .file-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .file-list li {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+    .file-name {
+      display: block;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .info-note {
+      margin: 12px 0 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .footer {
+      margin-top: 38px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <div>
+            <div class="brand-title">gns3-lab-auto · Guía de Inicio Rápido</div>
+            <div class="brand-sub">Despliegue desde cero · GitHub + PowerShell + GNS3 API v2 + IA Local</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="progress-pill" aria-live="polite">
+            <span id="progressText">0 / 6 pasos</span>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+          </div>
+          <button class="btn" id="resetBtn" type="button" title="Desmarcar todos los pasos">Reiniciar</button>
+          <button class="btn" id="themeBtn" type="button" title="Cambiar modo claro/oscuro">Modo claro</button>
+        </div>
+      </div>
+
+      <!-- Barra de navegación por pasos -->
+      <nav class="stepper" aria-label="Progreso por pasos">
+        <a class="stepper-item" href="#paso-1" data-nav="step1"><span class="stepper-badge">1</span> Clonar</a>
+        <span class="stepper-sep" data-sep="step1"></span>
+        <a class="stepper-item" href="#paso-2" data-nav="step2"><span class="stepper-badge">2</span> Entorno</a>
+        <span class="stepper-sep" data-sep="step2"></span>
+        <a class="stepper-item" href="#paso-3" data-nav="step3"><span class="stepper-badge">3</span> Conexión</a>
+        <span class="stepper-sep" data-sep="step3"></span>
+        <a class="stepper-item" href="#paso-4" data-nav="step4"><span class="stepper-badge">4</span> Inventario</a>
+        <span class="stepper-sep" data-sep="step4"></span>
+        <a class="stepper-item" href="#paso-5a" data-nav="step5a"><span class="stepper-badge">5A</span> CLI</a>
+        <span class="stepper-sep" data-sep="step5a"></span>
+        <a class="stepper-item" href="#paso-5b" data-nav="step5b"><span class="stepper-badge">5B</span> Agente IA</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Prueba desde cero en GNS3 con IA Local</h1>
+        <p>Guía interactiva paso a paso pensada para mostrar en pantalla mientras se ejecutan los comandos en PowerShell. Haz clic en la barra superior para saltar de paso, marca cada casilla al completarlo y copia cualquier bloque con un clic.</p>
+      </div>
+      <div class="hero-badges">
+        <span class="badge badge-blue">GitHub + PowerShell</span>
+        <span class="badge badge-green">100 % Reproducible</span>
+        <span class="badge badge-purple">Multi-agente Local</span>
+      </div>
+    </section>
+
+    <section class="steps-list" aria-label="Pasos de ejecución">
+      <!-- PASO 1: CLONAR DESDE GITHUB -->
+      <article class="step-card" id="paso-1" data-key="step1">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-num">Paso 1</span>
+            <h2 class="step-title">Clonar el repositorio desde GitHub</h2>
+          </div>
+          <label class="check-label">
+            <input type="checkbox" class="step-check" data-key="step1" />
+            <span>Completado</span>
+          </label>
+        </div>
+
+        <p class="step-note">Descarga el proyecto limpio en tu equipo y entra en la carpeta del repositorio. Requiere tener <strong>Git</strong> instalado en Windows.</p>
+
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span>PowerShell</span>
+            <button class="copy-btn" type="button" data-copy="cmd-step1">Copiar</button>
+          </div>
+          <pre id="cmd-step1"><span class="cm"># Paso 1: Clonar el repositorio y entrar en la carpeta del proyecto</span>
+git clone https://github.com/antoniosanchezpes/gns3-lab-auto.git
+cd gns3-lab-auto</pre>
+        </div>
+
+        <div class="verify-box">
+          <div class="verify-box-title">Verificación</div>
+          <div class="code-wrap" style="margin: 8px 0 0;">
+            <div class="code-bar">
+              <span>PowerShell · Comprobar estructura descargada</span>
+              <button class="copy-btn" type="button" data-copy="cmd-step1-v">Copiar</button>
+            </div>
+            <pre id="cmd-step1-v"><span class="cm"># Listar carpetas y archivos principales del repositorio</span>
+Get-ChildItem | Select-Object Name, Mode</pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- PASO 2: ENTORNO VIRTUAL -->
+      <article class="step-card" id="paso-2" data-key="step2">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-num">Paso 2</span>
+            <h2 class="step-title">Crear entorno virtual e instalar dependencias</h2>
+          </div>
+          <label class="check-label">
+            <input type="checkbox" class="step-check" data-key="step2" />
+            <span>Completado</span>
+          </label>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span>PowerShell</span>
+            <button class="copy-btn" type="button" data-copy="cmd-step2">Copiar</button>
+          </div>
+          <pre id="cmd-step2"><span class="cm"># Paso 2: Crear entorno virtual e instalar dependencias</span>
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt</pre>
+        </div>
+
+        <div class="verify-box">
+          <div class="verify-box-title">Verificación</div>
+          <div class="code-wrap" style="margin: 8px 0 0;">
+            <div class="code-bar">
+              <span>PowerShell · Comprobar paquetes instalados</span>
+              <button class="copy-btn" type="button" data-copy="cmd-step2-v">Copiar</button>
+            </div>
+            <pre id="cmd-step2-v"><span class="cm"># 1. Ver qué paquetes quedaron instalados en .venv</span>
+.\.venv\Scripts\python.exe -m pip list</pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- PASO 3: VARIABLES DE CONEXIÓN -->
+      <article class="step-card" id="paso-3" data-key="step3">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-num">Paso 3</span>
+            <h2 class="step-title">Exportar variables de conexión a GNS3</h2>
+          </div>
+          <label class="check-label">
+            <input type="checkbox" class="step-check" data-key="step3" />
+            <span>Completado</span>
+          </label>
+        </div>
+
+        <p class="step-note">Omite <code>USER</code> y <code>PASSWORD</code> si tu GNS3 no tiene Basic Auth. Las credenciales se encuentran en <code>C:\Users\usuario\AppData\Roaming\GNS3\2.2\gns3_server.ini</code> (sustituye <code>usuario</code> por tu usuario de Windows).</p>
+
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span>PowerShell</span>
+            <div class="code-actions">
+              <button class="eye-btn" type="button" id="togglePwBtn">Ocultar password</button>
+              <button class="copy-btn" type="button" data-copy="cmd-step3">Copiar</button>
+            </div>
+          </div>
+          <pre id="cmd-step3"><span class="cm"># Paso 3: Exportar variables de conexión a GNS3</span>
+<span class="cm"># (Omite USER y PASSWORD si tu GNS3 no tiene Basic Auth)</span>
+<span class="var">$env:GNS3_URL</span>      = <span class="str">"http://127.0.0.1:3080/v2"</span>
+<span class="var">$env:GNS3_API_URL</span>  = <span class="var">$env:GNS3_URL</span>
+<span class="cm"># Se encuentran en C:\Users\usuario\AppData\Roaming\GNS3\2.2\gns3_server.ini #usuario es tu usuario#</span>
+<span class="var">$env:GNS3_USER</span>     = <span class="str">'admin'</span>
+<span class="var">$env:GNS3_PASSWORD</span> = <span class="str" id="pwValue">'TU_PASSWORD_DE_GNS3'</span></pre>
+        </div>
+      </article>
+
+      <!-- PASO 4: INVENTARIO -->
+      <article class="step-card" id="paso-4" data-key="step4">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-num">Paso 4</span>
+            <h2 class="step-title">Generar el inventario local desde cero</h2>
+          </div>
+          <label class="check-label">
+            <input type="checkbox" class="step-check" data-key="step4" />
+            <span>Completado</span>
+          </label>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span>PowerShell</span>
+            <button class="copy-btn" type="button" data-copy="cmd-step4">Copiar</button>
+          </div>
+          <pre id="cmd-step4"><span class="cm"># Paso 4: Generar el inventario local desde cero</span>
+.\.venv\Scripts\python.exe scripts\inspect_gns3.py</pre>
+        </div>
+
+        <div class="verify-box">
+          <div class="verify-box-title">Verificación</div>
+          <div class="code-wrap" style="margin: 8px 0 0;">
+            <div class="code-bar">
+              <span>PowerShell · Confirmar archivo, computes y plantillas</span>
+              <button class="copy-btn" type="button" data-copy="cmd-step4-v">Copiar</button>
+            </div>
+            <pre id="cmd-step4-v"><span class="cm"># 1. Confirmar que el archivo existe y ver su tamaño</span>
+Get-Item docs\gns3_inventory.json
+
+<span class="cm"># 2. Leerlo como JSON y mostrar resumen de computes y plantillas</span>
+<span class="var">$inv</span> = Get-Content docs\gns3_inventory.json -Raw | ConvertFrom-Json
+<span class="var">$inv</span>.computes | Select-Object compute_id, name, host
+<span class="var">$inv</span>.templates | Select-Object name, template_id, template_type, compute_id</pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- PASO 5A: MODO CLI -->
+      <article class="step-card" id="paso-5a" data-key="step5a">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-num">Paso 5 · A</span>
+            <h2 class="step-title">Modo CLI manual (sin IA, con archivos incluidos)</h2>
+          </div>
+          <label class="check-label">
+            <input type="checkbox" class="step-check" data-key="step5a" />
+            <span>Completado</span>
+          </label>
+        </div>
+
+        <p class="step-note">Reproduce un laboratorio ya validado usando directamente el YAML y las configuraciones incluidas en el repositorio.</p>
+
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span>PowerShell</span>
+            <button class="copy-btn" type="button" data-copy="cmd-step5a">Copiar</button>
+          </div>
+          <pre id="cmd-step5a"><span class="cm"># Paso 5 (Opción A): Probar el modo CLI manual con los archivos que ya vienen incluidos</span>
+.\.venv\Scripts\python.exe scripts\lab_engine.py run --spec topologies\lab-roas-nat.yaml</pre>
+        </div>
+      </article>
+
+      <!-- PASO 5B: MODO AGENTE -->
+      <article class="step-card is-agent" id="paso-5b" data-key="step5b">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-num">Paso 5 · B</span>
+            <h2 class="step-title">Modo agente (IA local desde un enunciado)</h2>
+          </div>
+          <label class="check-label">
+            <input type="checkbox" class="step-check" data-key="step5b" />
+            <span>Completado</span>
+          </label>
+        </div>
+
+        <div class="prompt-box">
+          Abre <strong>OpenCode</strong> (o tu agente local) dentro de <code>gns3-lab-auto</code> con <code>.venv</code> activado y pídele que despliegue <code>enunciados/lab-ha-hsrp-ospf.md</code> en un proyecto nuevo <code>lab-ha-hsrp-ospf-test</code>.
+        </div>
+      </article>
+    </section>
+
+    <!-- ARCHIVOS GENERADOS -->
+    <h2 class="section-heading">Archivos que se crean automáticamente</h2>
+    <section class="grid-2">
+      <div class="info-card">
+        <h3>1. Generados por Python <span class="badge badge-blue">docs/ y entorno</span></h3>
+        <ul class="file-list">
+          <li>
+            <span class="file-name">docs/gns3_inventory.json</span>
+            Lo genera <code>inspect_gns3.py</code> con los computes, UUIDs y plantillas reales de tu servidor GNS3.
+          </li>
+          <li>
+            <span class="file-name">docs/deployed_lab.json</span>
+            Lo genera el paso de deploy con los nodos creados y las interfaces/puertos exactos asignados por GNS3 (por ejemplo, si la WAN cayó en <code>Gi2/0</code>).
+          </li>
+          <li>
+            <span class="file-name">docs/rendered/</span>
+            Carpeta donde <code>render_configs.py</code> guarda las configuraciones ya renderizadas a partir de las plantillas (<code>.j2</code>), si usas renderizado por plantilla.
+          </li>
+          <li>
+            <span class="file-name">docs/verify_report.json</span>
+            Informe de auditoría con el resultado de cada comprobación (<code>PASS</code> / <code>FAIL</code>) que devuelve <code>verify_lab.py</code>.
+          </li>
+          <li>
+            <span class="file-name">docs/runs/</span>
+            Histórico local de ejecuciones anteriores (logs o informes guardados por ejecución).
+          </li>
+          <li>
+            <span class="file-name">.venv/ y scripts/__pycache__/</span>
+            Entorno virtual de Python y archivos <code>.pyc</code> compilados automáticamente.
+          </li>
+        </ul>
+        <p class="info-note">Todo lo de esta lista está excluido en tu <code>.gitignore</code> para que no se suba por error a GitHub.</p>
+      </div>
+
+      <div class="info-card">
+        <h3>2. Generados por el agente <span class="badge badge-purple">Enunciado nuevo</span></h3>
+        <ul class="file-list">
+          <li>
+            <span class="file-name">topologies/&lt;nombre-lab&gt;.yaml</span>
+            La definición declarativa de nodos, enlaces y coordenadas.
+          </li>
+          <li>
+            <span class="file-name">configs/&lt;nombre-lab&gt;/</span>
+            Los ficheros de configuración finales (<code>R1.cfg</code>, <code>SW1.cfg</code>, <code>PC1.vpc</code>, etc.).
+          </li>
+        </ul>
+        <p class="info-note">Nota: si lanzas uno de los dos laboratorios que ya vienen en el repo en modo manual, estos archivos ya existen y no se crean desde cero.</p>
+      </div>
+    </section>
+
+    <!-- VERIFICACIÓN FINAL -->
+    <h2 class="section-heading">Comprobación final de archivos creados</h2>
+    <div class="step-card is-verify">
+      <div class="code-wrap" style="margin: 0;">
+        <div class="code-bar">
+          <span>PowerShell · Inspeccionar docs/ y archivos ignorados por Git</span>
+          <button class="copy-btn" type="button" data-copy="cmd-final">Copiar</button>
+        </div>
+        <pre id="cmd-final"><span class="cm"># Ver todo lo creado dentro de docs/</span>
+Get-ChildItem -Path docs -Recurse | Select-Object FullName, Length, LastWriteTime
+
+<span class="cm"># Ver también qué ha quedado ignorado por Git (útil para enseñarlo en el vídeo)</span>
+git status --ignored -s</pre>
+      </div>
+    </div>
+
+    <footer class="footer">
+      gns3-lab-auto · Guía interactiva de despliegue local (sin dependencias externas)
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'gns3_lab_auto_checks_v2';
+    const THEME_KEY = 'gns3_lab_auto_theme_v1';
+    const checkboxes = Array.from(document.querySelectorAll('.step-check'));
+    const navItems = Array.from(document.querySelectorAll('.stepper-item'));
+    const stepCards = Array.from(document.querySelectorAll('.step-card[data-key]'));
+    const progressText = document.getElementById('progressText');
+    const progressBar = document.getElementById('progressBar');
+    const resetBtn = document.getElementById('resetBtn');
+    const themeBtn = document.getElementById('themeBtn');
+    const togglePwBtn = document.getElementById('togglePwBtn');
+    const pwValue = document.getElementById('pwValue');
+
+    function loadChecks() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) {}
+      checkboxes.forEach(cb => {
+        cb.checked = Boolean(saved[cb.dataset.key]);
+        updateStepUI(cb);
+      });
+      updateProgress();
+      highlightActiveStep();
+    }
+
+    function saveChecks() {
+      const state = {};
+      checkboxes.forEach(cb => { state[cb.dataset.key] = cb.checked; });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function updateStepUI(cb) {
+      const key = cb.dataset.key;
+      const card = cb.closest('.step-card');
+      const nav = document.querySelector(`.stepper-item[data-nav="${key}"]`);
+      const sep = document.querySelector(`.stepper-sep[data-sep="${key}"]`);
+      if (card) card.classList.toggle('done', cb.checked);
+      if (nav) nav.classList.toggle('is-done', cb.checked);
+      if (sep) sep.classList.toggle('is-done', cb.checked);
+    }
+
+    function updateProgress() {
+      const done = checkboxes.filter(cb => cb.checked).length;
+      const total = checkboxes.length;
+      progressText.textContent = `${done} / ${total} pasos`;
+      progressBar.style.width = `${Math.round((done / total) * 100)}%`;
+    }
+
+    function highlightActiveStep(forcedKey) {
+      let activeKey = forcedKey;
+      if (!activeKey) {
+        const firstUnchecked = checkboxes.find(cb => !cb.checked);
+        activeKey = firstUnchecked ? firstUnchecked.dataset.key : checkboxes[checkboxes.length - 1].dataset.key;
+      }
+      navItems.forEach(item => {
+        item.classList.toggle('is-active', item.dataset.nav === activeKey && !item.classList.contains('is-done'));
+      });
+    }
+
+    // Track scroll position to highlight the visible step in the stepper bar
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        const visible = entries
+          .filter(e => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          highlightActiveStep(visible[0].target.dataset.key);
+        }
+      }, { rootMargin: '-25% 0px -55% 0px', threshold: 0.05 });
+
+      stepCards.forEach(card => observer.observe(card));
+    }
+
+    checkboxes.forEach(cb => {
+      cb.addEventListener('change', () => {
+        updateStepUI(cb);
+        saveChecks();
+        updateProgress();
+        highlightActiveStep();
+      });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      checkboxes.forEach(cb => {
+        cb.checked = false;
+        updateStepUI(cb);
+      });
+      saveChecks();
+      updateProgress();
+      highlightActiveStep('step1');
+    });
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeBtn.textContent = theme === 'dark' ? 'Modo claro' : 'Modo oscuro';
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+
+    themeBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    togglePwBtn.addEventListener('click', () => {
+      const masked = pwValue.classList.toggle('pw-masked');
+      togglePwBtn.textContent = masked ? 'Mostrar password' : 'Ocultar password';
+    });
+
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const target = document.getElementById(btn.dataset.copy);
+        if (!target) return;
+        const text = target.innerText;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        const prev = btn.textContent;
+        btn.textContent = '✓ Copiado';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = prev;
+          btn.classList.remove('copied');
+        }, 1600);
+      });
+    });
+
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'light' || savedTheme === 'dark') applyTheme(savedTheme);
+    } catch (_) {}
+    loadChecks();
+  </script>
+</body>
+</html>
