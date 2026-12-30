@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="dark" data-os="win">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -45,6 +45,10 @@
       --purple-soft: rgba(124, 58, 237, 0.1);
       --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
     }
+
+    /* Global OS visibility toggle */
+    html[data-os="win"] .only-linux { display: none !important; }
+    html[data-os="linux"] .only-win { display: none !important; }
 
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -116,6 +120,39 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+
+    /* Segmented OS Switcher */
+    .os-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      gap: 3px;
+    }
+    .os-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .os-btn:hover {
+      color: var(--text);
+    }
+    .os-btn.is-selected {
+      background: var(--accent);
+      color: #0b0f17;
+    }
+
     .progress-pill {
       display: flex;
       align-items: center;
@@ -478,6 +515,16 @@
       background: rgba(15, 23, 42, 0.08);
     }
 
+    .linux-tip {
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
     /* Two-column options / files grid */
     .grid-2 {
       display: grid;
@@ -560,10 +607,14 @@
           <span class="brand-dot" aria-hidden="true"></span>
           <div>
             <div class="brand-title">gns3-lab-auto · Guía de Inicio Rápido</div>
-            <div class="brand-sub">Despliegue desde cero · GitHub + PowerShell + GNS3 API v2 + IA Local</div>
+            <div class="brand-sub">Despliegue desde cero · GitHub + Windows (PowerShell) / Ubuntu (Bash) + GNS3 API v2 + IA Local</div>
           </div>
         </div>
         <div class="topbar-actions">
+          <div class="os-switch" role="group" aria-label="Sistema operativo">
+            <button class="os-btn is-selected" type="button" data-set-os="win">Windows (PS)</button>
+            <button class="os-btn" type="button" data-set-os="linux">Ubuntu (Bash)</button>
+          </div>
           <div class="progress-pill" aria-live="polite">
             <span id="progressText">0 / 6 pasos</span>
             <div class="progress-bar-wrap">
@@ -596,10 +647,10 @@
     <section class="hero">
       <div>
         <h1>Prueba desde cero en GNS3 con IA Local</h1>
-        <p>Guía interactiva paso a paso pensada para mostrar en pantalla mientras se ejecutan los comandos en PowerShell. Haz clic en la barra superior para saltar de paso, marca cada casilla al completarlo y copia cualquier bloque con un clic.</p>
+        <p>Guía interactiva paso a paso pensada para mostrar en pantalla mientras se ejecutan los comandos. Cambia entre <strong>Windows (PowerShell)</strong> y <strong>Ubuntu (Bash)</strong> en la barra superior, marca cada casilla al completarlo y copia cualquier bloque con un clic.</p>
       </div>
       <div class="hero-badges">
-        <span class="badge badge-blue">GitHub + PowerShell</span>
+        <span class="badge badge-blue">Windows + Ubuntu Linux</span>
         <span class="badge badge-green">100 % Reproducible</span>
         <span class="badge badge-purple">Multi-agente Local</span>
       </div>
@@ -619,11 +670,13 @@
           </label>
         </div>
 
-        <p class="step-note">Descarga el proyecto limpio en tu equipo y entra en la carpeta del repositorio. Requiere tener <strong>Git</strong> instalado en Windows.</p>
+        <p class="step-note only-win">Descarga el proyecto limpio en tu equipo y entra en la carpeta del repositorio. Requiere tener <strong>Git</strong> instalado en Windows.</p>
+        <p class="step-note only-linux">Descarga el proyecto limpio en tu equipo y entra en la carpeta del repositorio. Requiere tener <strong>git</strong> y <strong>python3-venv</strong> instalados en Ubuntu (<code>sudo apt install git python3-venv</code>).</p>
 
         <div class="code-wrap">
           <div class="code-bar">
-            <span>PowerShell</span>
+            <span class="only-win">PowerShell</span>
+            <span class="only-linux">Bash (Ubuntu Linux)</span>
             <button class="copy-btn" type="button" data-copy="cmd-step1">Copiar</button>
           </div>
           <pre id="cmd-step1"><span class="cm"># Paso 1: Clonar el repositorio y entrar en la carpeta del proyecto</span>
@@ -633,13 +686,21 @@ cd gns3-lab-auto</pre>
 
         <div class="verify-box">
           <div class="verify-box-title">Verificación</div>
-          <div class="code-wrap" style="margin: 8px 0 0;">
+          <div class="code-wrap only-win" style="margin: 8px 0 0;">
             <div class="code-bar">
               <span>PowerShell · Comprobar estructura descargada</span>
-              <button class="copy-btn" type="button" data-copy="cmd-step1-v">Copiar</button>
+              <button class="copy-btn" type="button" data-copy="cmd-step1-v-win">Copiar</button>
             </div>
-            <pre id="cmd-step1-v"><span class="cm"># Listar carpetas y archivos principales del repositorio</span>
+            <pre id="cmd-step1-v-win"><span class="cm"># Listar carpetas y archivos principales del repositorio</span>
 Get-ChildItem | Select-Object Name, Mode</pre>
+          </div>
+          <div class="code-wrap only-linux" style="margin: 8px 0 0;">
+            <div class="code-bar">
+              <span>Bash · Comprobar estructura descargada</span>
+              <button class="copy-btn" type="button" data-copy="cmd-step1-v-linux">Copiar</button>
+            </div>
+            <pre id="cmd-step1-v-linux"><span class="cm"># Listar carpetas y archivos principales del repositorio</span>
+ls -la</pre>
           </div>
         </div>
       </article>
@@ -657,26 +718,45 @@ Get-ChildItem | Select-Object Name, Mode</pre>
           </label>
         </div>
 
-        <div class="code-wrap">
+        <div class="code-wrap only-win">
           <div class="code-bar">
             <span>PowerShell</span>
-            <button class="copy-btn" type="button" data-copy="cmd-step2">Copiar</button>
+            <button class="copy-btn" type="button" data-copy="cmd-step2-win">Copiar</button>
           </div>
-          <pre id="cmd-step2"><span class="cm"># Paso 2: Crear entorno virtual e instalar dependencias</span>
+          <pre id="cmd-step2-win"><span class="cm"># Paso 2: Crear entorno virtual e instalar dependencias</span>
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt</pre>
         </div>
 
+        <div class="code-wrap only-linux">
+          <div class="code-bar">
+            <span>Bash (Ubuntu Linux)</span>
+            <button class="copy-btn" type="button" data-copy="cmd-step2-linux">Copiar</button>
+          </div>
+          <pre id="cmd-step2-linux"><span class="cm"># Paso 2: Crear entorno virtual e instalar dependencias</span>
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</pre>
+        </div>
+
         <div class="verify-box">
           <div class="verify-box-title">Verificación</div>
-          <div class="code-wrap" style="margin: 8px 0 0;">
+          <div class="code-wrap only-win" style="margin: 8px 0 0;">
             <div class="code-bar">
               <span>PowerShell · Comprobar paquetes instalados</span>
-              <button class="copy-btn" type="button" data-copy="cmd-step2-v">Copiar</button>
+              <button class="copy-btn" type="button" data-copy="cmd-step2-v-win">Copiar</button>
             </div>
-            <pre id="cmd-step2-v"><span class="cm"># 1. Ver qué paquetes quedaron instalados en .venv</span>
+            <pre id="cmd-step2-v-win"><span class="cm"># 1. Ver qué paquetes quedaron instalados en .venv</span>
 .\.venv\Scripts\python.exe -m pip list</pre>
+          </div>
+          <div class="code-wrap only-linux" style="margin: 8px 0 0;">
+            <div class="code-bar">
+              <span>Bash · Comprobar paquetes instalados</span>
+              <button class="copy-btn" type="button" data-copy="cmd-step2-v-linux">Copiar</button>
+            </div>
+            <pre id="cmd-step2-v-linux"><span class="cm"># 1. Ver qué paquetes quedaron instalados en .venv</span>
+./.venv/bin/python -m pip list</pre>
           </div>
         </div>
       </article>
@@ -694,23 +774,45 @@ pip install -r requirements.txt</pre>
           </label>
         </div>
 
-        <p class="step-note">Omite <code>USER</code> y <code>PASSWORD</code> si tu GNS3 no tiene Basic Auth. Las credenciales se encuentran en <code>C:\Users\usuario\AppData\Roaming\GNS3\2.2\gns3_server.ini</code> (sustituye <code>usuario</code> por tu usuario de Windows).</p>
+        <p class="step-note only-win">Omite <code>USER</code> y <code>PASSWORD</code> si tu GNS3 no tiene Basic Auth. Las credenciales se encuentran en <code>C:\Users\usuario\AppData\Roaming\GNS3\2.2\gns3_server.ini</code> (sustituye <code>usuario</code> por tu usuario de Windows).</p>
+        <p class="step-note only-linux">Omite <code>USER</code> y <code>PASSWORD</code> si tu GNS3 no tiene Basic Auth. En Ubuntu, si <code>gns3server</code> requiere contraseña, compruébala en <code>~/.config/GNS3/2.2/gns3_server.ini</code> (o la ruta de tu versión).</p>
 
-        <div class="code-wrap">
+        <div class="code-wrap only-win">
           <div class="code-bar">
             <span>PowerShell</span>
             <div class="code-actions">
-              <button class="eye-btn" type="button" id="togglePwBtn">Ocultar password</button>
-              <button class="copy-btn" type="button" data-copy="cmd-step3">Copiar</button>
+              <button class="eye-btn toggle-pw-btn" type="button">Ocultar password</button>
+              <button class="copy-btn" type="button" data-copy="cmd-step3-win">Copiar</button>
             </div>
           </div>
-          <pre id="cmd-step3"><span class="cm"># Paso 3: Exportar variables de conexión a GNS3</span>
+          <pre id="cmd-step3-win"><span class="cm"># Paso 3: Exportar variables de conexión a GNS3</span>
 <span class="cm"># (Omite USER y PASSWORD si tu GNS3 no tiene Basic Auth)</span>
 <span class="var">$env:GNS3_URL</span>      = <span class="str">"http://127.0.0.1:3080/v2"</span>
 <span class="var">$env:GNS3_API_URL</span>  = <span class="var">$env:GNS3_URL</span>
-<span class="cm"># Se encuentran en C:\Users\usuario\AppData\Roaming\GNS3\2.2\gns3_server.ini #usuario es tu usuario#</span>
+<span class="cm"># Se encuentran en C:\Users\usuario\AppData\Roaming\GNS3\2.2\gns3_server.ini</span>
 <span class="var">$env:GNS3_USER</span>     = <span class="str">'admin'</span>
-<span class="var">$env:GNS3_PASSWORD</span> = <span class="str" id="pwValue">'TU_PASSWORD_DE_GNS3'</span></pre>
+<span class="var">$env:GNS3_PASSWORD</span> = <span class="str pw-secret">'TU_PASSWORD_DE_GNS3'</span></pre>
+        </div>
+
+        <div class="code-wrap only-linux">
+          <div class="code-bar">
+            <span>Bash (Ubuntu Linux)</span>
+            <div class="code-actions">
+              <button class="eye-btn toggle-pw-btn" type="button">Ocultar password</button>
+              <button class="copy-btn" type="button" data-copy="cmd-step3-linux">Copiar</button>
+            </div>
+          </div>
+          <pre id="cmd-step3-linux"><span class="cm"># Paso 3: Exportar variables de conexión a GNS3</span>
+<span class="cm"># (Omite USER y PASSWORD si tu GNS3 no tiene Basic Auth)</span>
+export <span class="var">GNS3_URL</span>=<span class="str">"http://127.0.0.1:3080/v2"</span>
+export <span class="var">GNS3_API_URL</span>=<span class="str">"</span><span class="var">$GNS3_URL</span><span class="str">"</span>
+<span class="cm"># Se encuentran en ~/.config/GNS3/2.2/gns3_server.ini</span>
+export <span class="var">GNS3_USER</span>=<span class="str">'admin'</span>
+export <span class="var">GNS3_PASSWORD</span>=<span class="str pw-secret">'TU_PASSWORD_DE_GNS3'</span></pre>
+        </div>
+
+        <div class="linux-tip only-linux">
+          <strong>Requisito en Ubuntu:</strong> asegúrate de tener <code>gns3server</code> escuchando en <code>localhost:3080</code> junto con los emuladores <strong>Dynamips</strong> (routers c7200), <strong>QEMU/KVM</strong> (switch IOSvL2) y <strong>VPCS</strong>.
         </div>
       </article>
 
@@ -727,29 +829,49 @@ pip install -r requirements.txt</pre>
           </label>
         </div>
 
-        <div class="code-wrap">
+        <div class="code-wrap only-win">
           <div class="code-bar">
             <span>PowerShell</span>
-            <button class="copy-btn" type="button" data-copy="cmd-step4">Copiar</button>
+            <button class="copy-btn" type="button" data-copy="cmd-step4-win">Copiar</button>
           </div>
-          <pre id="cmd-step4"><span class="cm"># Paso 4: Generar el inventario local desde cero</span>
+          <pre id="cmd-step4-win"><span class="cm"># Paso 4: Generar el inventario local desde cero</span>
 .\.venv\Scripts\python.exe scripts\inspect_gns3.py</pre>
+        </div>
+
+        <div class="code-wrap only-linux">
+          <div class="code-bar">
+            <span>Bash (Ubuntu Linux)</span>
+            <button class="copy-btn" type="button" data-copy="cmd-step4-linux">Copiar</button>
+          </div>
+          <pre id="cmd-step4-linux"><span class="cm"># Paso 4: Generar el inventario local desde cero</span>
+./.venv/bin/python scripts/inspect_gns3.py</pre>
         </div>
 
         <div class="verify-box">
           <div class="verify-box-title">Verificación</div>
-          <div class="code-wrap" style="margin: 8px 0 0;">
+          <div class="code-wrap only-win" style="margin: 8px 0 0;">
             <div class="code-bar">
               <span>PowerShell · Confirmar archivo, computes y plantillas</span>
-              <button class="copy-btn" type="button" data-copy="cmd-step4-v">Copiar</button>
+              <button class="copy-btn" type="button" data-copy="cmd-step4-v-win">Copiar</button>
             </div>
-            <pre id="cmd-step4-v"><span class="cm"># 1. Confirmar que el archivo existe y ver su tamaño</span>
+            <pre id="cmd-step4-v-win"><span class="cm"># 1. Confirmar que el archivo existe y ver su tamaño</span>
 Get-Item docs\gns3_inventory.json
 
 <span class="cm"># 2. Leerlo como JSON y mostrar resumen de computes y plantillas</span>
 <span class="var">$inv</span> = Get-Content docs\gns3_inventory.json -Raw | ConvertFrom-Json
 <span class="var">$inv</span>.computes | Select-Object compute_id, name, host
 <span class="var">$inv</span>.templates | Select-Object name, template_id, template_type, compute_id</pre>
+          </div>
+          <div class="code-wrap only-linux" style="margin: 8px 0 0;">
+            <div class="code-bar">
+              <span>Bash · Confirmar archivo, computes y plantillas</span>
+              <button class="copy-btn" type="button" data-copy="cmd-step4-v-linux">Copiar</button>
+            </div>
+            <pre id="cmd-step4-v-linux"><span class="cm"># 1. Confirmar que el archivo existe y ver su tamaño</span>
+ls -lh docs/gns3_inventory.json
+
+<span class="cm"># 2. Mostrar resumen de computes y plantillas con Python</span>
+python3 -c "import json; d=json.load(open('docs/gns3_inventory.json')); print('COMPUTES:', [(c['compute_id'], c['name'], c.get('host')) for c in d.get('computes',[])]); print('TEMPLATES:', [(t['name'], t['template_type'], t['template_id']) for t in d.get('templates',[])])"</pre>
           </div>
         </div>
       </article>
@@ -769,13 +891,22 @@ Get-Item docs\gns3_inventory.json
 
         <p class="step-note">Reproduce un laboratorio ya validado usando directamente el YAML y las configuraciones incluidas en el repositorio.</p>
 
-        <div class="code-wrap">
+        <div class="code-wrap only-win">
           <div class="code-bar">
             <span>PowerShell</span>
-            <button class="copy-btn" type="button" data-copy="cmd-step5a">Copiar</button>
+            <button class="copy-btn" type="button" data-copy="cmd-step5a-win">Copiar</button>
           </div>
-          <pre id="cmd-step5a"><span class="cm"># Paso 5 (Opción A): Probar el modo CLI manual con los archivos que ya vienen incluidos</span>
+          <pre id="cmd-step5a-win"><span class="cm"># Paso 5 (Opción A): Probar el modo CLI manual con los archivos que ya vienen incluidos</span>
 .\.venv\Scripts\python.exe scripts\lab_engine.py run --spec topologies\lab-roas-nat.yaml</pre>
+        </div>
+
+        <div class="code-wrap only-linux">
+          <div class="code-bar">
+            <span>Bash (Ubuntu Linux)</span>
+            <button class="copy-btn" type="button" data-copy="cmd-step5a-linux">Copiar</button>
+          </div>
+          <pre id="cmd-step5a-linux"><span class="cm"># Paso 5 (Opción A): Probar el modo CLI manual con los archivos que ya vienen incluidos</span>
+./.venv/bin/python scripts/lab_engine.py run --spec topologies/lab-roas-nat.yaml</pre>
         </div>
       </article>
 
@@ -793,7 +924,7 @@ Get-Item docs\gns3_inventory.json
         </div>
 
         <div class="prompt-box">
-          Abre <strong>OpenCode</strong> (o tu agente local) dentro de <code>gns3-lab-auto</code> con <code>.venv</code> activado y pídele que despliegue <code>enunciados/lab-ha-hsrp-ospf.md</code> en un proyecto nuevo <code>lab-ha-hsrp-ospf-test</code>.
+          Abre <strong>OpenCode</strong> (o tu agente local: Claude Code, Codex CLI, Copilot o Antigravity) dentro de <code>gns3-lab-auto</code> con <code>.venv</code> activado y pídele que despliegue <code>enunciados/lab-ha-hsrp-ospf.md</code> en un proyecto nuevo <code>lab-ha-hsrp-ospf-test</code>.
         </div>
       </article>
     </section>
@@ -851,13 +982,24 @@ Get-Item docs\gns3_inventory.json
     <!-- VERIFICACIÓN FINAL -->
     <h2 class="section-heading">Comprobación final de archivos creados</h2>
     <div class="step-card is-verify">
-      <div class="code-wrap" style="margin: 0;">
+      <div class="code-wrap only-win" style="margin: 0;">
         <div class="code-bar">
           <span>PowerShell · Inspeccionar docs/ y archivos ignorados por Git</span>
-          <button class="copy-btn" type="button" data-copy="cmd-final">Copiar</button>
+          <button class="copy-btn" type="button" data-copy="cmd-final-win">Copiar</button>
         </div>
-        <pre id="cmd-final"><span class="cm"># Ver todo lo creado dentro de docs/</span>
+        <pre id="cmd-final-win"><span class="cm"># Ver todo lo creado dentro de docs/</span>
 Get-ChildItem -Path docs -Recurse | Select-Object FullName, Length, LastWriteTime
+
+<span class="cm"># Ver también qué ha quedado ignorado por Git (útil para enseñarlo en el vídeo)</span>
+git status --ignored -s</pre>
+      </div>
+      <div class="code-wrap only-linux" style="margin: 0;">
+        <div class="code-bar">
+          <span>Bash · Inspeccionar docs/ y archivos ignorados por Git</span>
+          <button class="copy-btn" type="button" data-copy="cmd-final-linux">Copiar</button>
+        </div>
+        <pre id="cmd-final-linux"><span class="cm"># Ver todo lo creado dentro de docs/</span>
+find docs -type f -exec ls -lh {} +
 
 <span class="cm"># Ver también qué ha quedado ignorado por Git (útil para enseñarlo en el vídeo)</span>
 git status --ignored -s</pre>
@@ -865,13 +1007,14 @@ git status --ignored -s</pre>
     </div>
 
     <footer class="footer">
-      gns3-lab-auto · Guía interactiva de despliegue local (sin dependencias externas)
+      gns3-lab-auto · Guía interactiva multiplataforma: Windows (PowerShell) y Ubuntu Linux (Bash)
     </footer>
   </main>
 
   <script>
     const STORAGE_KEY = 'gns3_lab_auto_checks_v2';
     const THEME_KEY = 'gns3_lab_auto_theme_v1';
+    const OS_KEY = 'gns3_lab_auto_os_v1';
     const checkboxes = Array.from(document.querySelectorAll('.step-check'));
     const navItems = Array.from(document.querySelectorAll('.stepper-item'));
     const stepCards = Array.from(document.querySelectorAll('.step-card[data-key]'));
@@ -879,8 +1022,9 @@ git status --ignored -s</pre>
     const progressBar = document.getElementById('progressBar');
     const resetBtn = document.getElementById('resetBtn');
     const themeBtn = document.getElementById('themeBtn');
-    const togglePwBtn = document.getElementById('togglePwBtn');
-    const pwValue = document.getElementById('pwValue');
+    const osButtons = Array.from(document.querySelectorAll('[data-set-os]'));
+    const togglePwButtons = Array.from(document.querySelectorAll('.toggle-pw-btn'));
+    const pwSecrets = Array.from(document.querySelectorAll('.pw-secret'));
 
     function loadChecks() {
       let saved = {};
@@ -927,7 +1071,6 @@ git status --ignored -s</pre>
       });
     }
 
-    // Track scroll position to highlight the visible step in the stepper bar
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver((entries) => {
         const visible = entries
@@ -971,9 +1114,28 @@ git status --ignored -s</pre>
       applyTheme(current === 'dark' ? 'light' : 'dark');
     });
 
-    togglePwBtn.addEventListener('click', () => {
-      const masked = pwValue.classList.toggle('pw-masked');
-      togglePwBtn.textContent = masked ? 'Mostrar password' : 'Ocultar password';
+    function applyOS(os) {
+      const valid = os === 'linux' ? 'linux' : 'win';
+      document.documentElement.setAttribute('data-os', valid);
+      osButtons.forEach(btn => {
+        btn.classList.toggle('is-selected', btn.dataset.setOs === valid);
+      });
+      try { localStorage.setItem(OS_KEY, valid); } catch (_) {}
+    }
+
+    osButtons.forEach(btn => {
+      btn.addEventListener('click', () => applyOS(btn.dataset.setOs));
+    });
+
+    let pwMasked = false;
+    togglePwButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        pwMasked = !pwMasked;
+        pwSecrets.forEach(el => el.classList.toggle('pw-masked', pwMasked));
+        togglePwButtons.forEach(b => {
+          b.textContent = pwMasked ? 'Mostrar password' : 'Ocultar password';
+        });
+      });
     });
 
     document.querySelectorAll('.copy-btn').forEach(btn => {
@@ -1004,6 +1166,8 @@ git status --ignored -s</pre>
     try {
       const savedTheme = localStorage.getItem(THEME_KEY);
       if (savedTheme === 'light' || savedTheme === 'dark') applyTheme(savedTheme);
+      const savedOS = localStorage.getItem(OS_KEY);
+      if (savedOS === 'linux' || savedOS === 'win') applyOS(savedOS);
     } catch (_) {}
     loadChecks();
   </script>
